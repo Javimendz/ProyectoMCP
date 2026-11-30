@@ -1,0 +1,53 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: proyecto_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: proyecto_ra1
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: proyecto_api
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Configuracion__ModoPersistencia: Mysql
+      Configuracion__CadenaConexionMysql: "Server=mysql;Port=3306;Database=proyecto_ra1;Uid=root;Pwd=root;"
+      Configuracion__RutaCsvKaggle: /app/Data/netflix.csv
+      Configuracion__McpServerUrl: "http://mcpserver:8080/mcp"
+      Configuracion__GeminiApiKey: ${GEMINI_API_KEY}
+    volumes:
+      - ./Data:/app/Data
+
+  mcpserver:
+    build:
+      context: .
+      dockerfile: ProyectoBackend.McpServer/Dockerfile
+    container_name: proyecto_mcpserver
+    ports:
+      - "5080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      Configuracion__ModoPersistencia: Mysql
+      Configuracion__CadenaConexionMysql: "Server=mysql;Port=3306;Database=proyecto_ra1;Uid=root;Pwd=root;"
+
+volumes:
+  mysql_data:

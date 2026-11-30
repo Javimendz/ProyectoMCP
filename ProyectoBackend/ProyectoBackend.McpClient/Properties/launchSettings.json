@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "ProyectoBackend.McpClient": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "LLM_MODEL": "gemini-4-hydrogen"
+
+      }
+    }
+  }
+}

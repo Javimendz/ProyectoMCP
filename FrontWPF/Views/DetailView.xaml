@@ -1,0 +1,107 @@
+<UserControl x:Class="ClienteWpf.Views.DetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20" MaxWidth="900" HorizontalAlignment="Left">
+
+            <TextBlock x:Name="lblTitulo" Text="Nuevo título" Style="{StaticResource TituloPantalla}" />
+            <TextBlock Text="Los campos marcados con * son obligatorios." Style="{StaticResource Etiqueta}" />
+            <Separator Margin="0,12" />
+
+            <!-- Formulario en dos columnas, como en la maqueta del enunciado -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Grid.Column="0">
+                    <TextBlock Text="ID" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtId" IsReadOnly="True" Background="#F3F4F6" />
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="2">
+                    <TextBlock Text="Nombre *" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtNombre" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="0">
+                    <TextBlock Text="Código original (vacío = se genera solo)" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtCodigo" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="2">
+                    <TextBlock Text="Tipo *" Style="{StaticResource Etiqueta}" />
+                    <ComboBox x:Name="cmbTipo" SelectedIndex="0">
+                        <ComboBoxItem Content="Movie" />
+                        <ComboBoxItem Content="TV Show" />
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="0">
+                    <TextBlock Text="Año de estreno *" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtAnio" />
+                </StackPanel>
+                <StackPanel Grid.Row="2" Grid.Column="2">
+                    <TextBlock Text="Fecha de alta en Netflix" Style="{StaticResource Etiqueta}" />
+                    <DatePicker x:Name="dpFechaAlta" Margin="0,2,0,8" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="0">
+                    <TextBlock Text="Clasificación (TV-MA, PG-13…)" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtClasificacion" />
+                </StackPanel>
+                <StackPanel Grid.Row="3" Grid.Column="2">
+                    <TextBlock Text="Duración (90 min, 2 Seasons…)" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtDuracion" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="4" Grid.Column="0">
+                    <TextBlock Text="Géneros (separados por comas)" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtGeneros" />
+                </StackPanel>
+                <StackPanel Grid.Row="4" Grid.Column="2">
+                    <TextBlock Text="Países (separados por comas)" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtPaises" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="5" Grid.Column="0">
+                    <TextBlock Text="Directores (separados por comas)" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtDirectores" />
+                </StackPanel>
+                <StackPanel Grid.Row="5" Grid.Column="2">
+                    <TextBlock Text="Reparto (separado por comas)" Style="{StaticResource Etiqueta}" />
+                    <TextBox x:Name="txtReparto" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Descripción" Style="{StaticResource Etiqueta}" />
+            <TextBox x:Name="txtDescripcion" Height="90" TextWrapping="Wrap"
+                     AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
+
+            <ProgressBar x:Name="barraCarga" IsIndeterminate="True" Height="4"
+                         Margin="0,4" Visibility="Collapsed" />
+
+            <Separator Margin="0,12" />
+
+            <!-- Botones: Eliminar a la izquierda, Cancelar/Guardar a la derecha -->
+            <Grid>
+                <Button x:Name="btnEliminar" Content="Eliminar" HorizontalAlignment="Left"
+                        Style="{StaticResource BotonPeligro}" Click="BtnEliminar_Click" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancelar" Click="BtnCancelar_Click" />
+                    <Button x:Name="btnGuardar" Content="Guardar"
+                            Style="{StaticResource BotonPrimario}" Click="BtnGuardar_Click" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,49 @@
+<Window x:Class="ClienteWpf.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Netflix Catálogo · Login"
+        Width="380" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="{StaticResource ColorFondo}">
+
+    <Border Margin="20" Padding="24" Background="White" CornerRadius="12"
+            BorderBrush="{StaticResource ColorBorde}" BorderThickness="1">
+        <StackPanel>
+            <TextBlock x:Name="lblTitulo" Text="LOGIN" FontSize="26" FontWeight="Bold"
+                       HorizontalAlignment="Center" Margin="0,0,0,16" />
+
+            <TextBlock Text="Usuario" Style="{StaticResource Etiqueta}" />
+            <TextBox x:Name="txtUsuario" />
+
+            <TextBlock Text="Password" Style="{StaticResource Etiqueta}" />
+            <PasswordBox x:Name="txtPassword" />
+
+            <StackPanel x:Name="panelConfirmar" Visibility="Collapsed">
+                <TextBlock Text="Confirmar password" Style="{StaticResource Etiqueta}" />
+                <PasswordBox x:Name="txtConfirmarPassword" />
+            </StackPanel>
+
+            <TextBlock x:Name="lblError" Foreground="{StaticResource ColorPeligro}"
+                       TextWrapping="Wrap" Margin="0,4" Visibility="Collapsed" />
+
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="btnCambiarModo" Grid.Column="0" Content="Crear cuenta"
+                        HorizontalAlignment="Left" Click="BtnCambiarModo_Click" />
+
+                <Button x:Name="btnLogin" Grid.Column="1" Content="Login" IsDefault="True"
+                        Style="{StaticResource BotonPrimario}" Click="BtnLogin_Click" />
+            </Grid>
+
+            <ProgressBar x:Name="barraCarga" IsIndeterminate="True" Height="4"
+                         Margin="0,12,0,0" Visibility="Collapsed" />
+
+            <TextBlock x:Name="lblApi" Style="{StaticResource Etiqueta}"
+                       HorizontalAlignment="Center" Margin="0,12,0,0" />
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,73 @@
+<UserControl x:Class="ClienteWpf.Views.ConfiguracionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20" MaxWidth="640" HorizontalAlignment="Left">
+
+            <TextBlock Text="Configuración" Style="{StaticResource TituloPantalla}" />
+            <TextBlock Text="Estado actual del backend y opciones de importación."
+                       Style="{StaticResource Etiqueta}" />
+            <Separator Margin="0,12" />
+
+            <!-- Estado actual -->
+            <GroupBox Header="Estado actual" Padding="10">
+                <StackPanel>
+                    <TextBlock x:Name="lblPersistencia" Margin="0,2" />
+                    <TextBlock x:Name="lblEnrutador" Margin="0,2" />
+                    <TextBlock x:Name="lblRutaCsv" Margin="0,2" />
+                    <Button Content="Actualizar" HorizontalAlignment="Left" Margin="0,8,0,0"
+                            Click="BtnActualizar_Click" />
+                </StackPanel>
+            </GroupBox>
+
+            <!-- Modo de persistencia y enrutador -->
+            <GroupBox Header="Cambiar modos" Padding="10" Margin="0,12,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Persistencia" VerticalAlignment="Center" />
+                    <ComboBox x:Name="cmbPersistencia" Grid.Row="0" Grid.Column="1" Margin="0,4">
+                        <ComboBoxItem Content="Memoria" />
+                        <ComboBoxItem Content="Mysql" />
+                    </ComboBox>
+                    <Button Grid.Row="0" Grid.Column="2" Content="Aplicar"
+                            Click="BtnAplicarPersistencia_Click" />
+
+                    <TextBlock Grid.Row="1" Text="Enrutador MCP" VerticalAlignment="Center" />
+                    <ComboBox x:Name="cmbEnrutador" Grid.Row="1" Grid.Column="1" Margin="0,4">
+                        <ComboBoxItem Content="Reglas" />
+                        <ComboBoxItem Content="Llm" />
+                    </ComboBox>
+                    <Button Grid.Row="1" Grid.Column="2" Content="Aplicar"
+                            Click="BtnAplicarEnrutador_Click" />
+                </Grid>
+            </GroupBox>
+
+            <!-- Importación de Kaggle -->
+            <GroupBox Header="Importar dataset de Kaggle" Padding="10" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Carga el CSV de Netflix en la persistencia elegida. Si es distinta de la activa, se cambia antes de importar." />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <RadioButton x:Name="rbMemoria" Content="Memoria (DataSet)" IsChecked="True" Margin="0,0,20,0" />
+                        <RadioButton x:Name="rbMysql" Content="MySQL (Entity Framework)" />
+                    </StackPanel>
+                    <Button x:Name="btnImportar" Content="Importar" HorizontalAlignment="Left"
+                            Style="{StaticResource BotonPrimario}" Click="BtnImportar_Click" />
+                    <ProgressBar x:Name="barraImportacion" IsIndeterminate="True" Height="6"
+                                 Margin="0,8,0,0" Visibility="Collapsed" />
+                    <TextBlock x:Name="lblImportacion" Margin="0,8,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

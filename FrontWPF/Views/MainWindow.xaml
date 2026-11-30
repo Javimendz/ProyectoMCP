@@ -1,0 +1,49 @@
+<Window x:Class="ClienteWpf.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Netflix Catálogo"
+        Width="1150" Height="720" MinWidth="800" MinHeight="500"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource ColorFondo}"
+        Closed="Window_Closed">
+
+    <DockPanel>
+
+        <!-- Menú de la ventana MDI: cada opción abre un "documento" hijo -->
+        <Menu DockPanel.Dock="Top" Padding="4">
+            <MenuItem Header="_Archivo">
+                <MenuItem Header="Cerrar _sesión" Click="MenuCerrarSesion_Click" />
+                <Separator />
+                <MenuItem Header="_Salir" Click="MenuSalir_Click" />
+            </MenuItem>
+            <MenuItem Header="_Títulos">
+                <MenuItem Header="_Listado (Master)" Click="MenuMaster_Click" />
+                <MenuItem Header="_Nuevo título (Detail)" Click="MenuNuevo_Click" />
+            </MenuItem>
+            <MenuItem Header="_Configuración" Click="MenuConfiguracion_Click" />
+            <MenuItem Header="_Chat MCP" Click="MenuMcp_Click" />
+            <MenuItem Header="_Ventana">
+                <MenuItem Header="Cerrar la ventana activa" Click="MenuCerrarActiva_Click" />
+                <MenuItem Header="Cerrar todas" Click="MenuCerrarTodas_Click" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Barra de estado -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="lblUsuario" />
+            </StatusBarItem>
+            <Separator />
+            <StatusBarItem>
+                <TextBlock x:Name="lblExpira" />
+            </StatusBarItem>
+            <Separator />
+            <StatusBarItem>
+                <TextBlock x:Name="lblApi" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Zona de documentos hijos: cada pestaña es una ventana hija independiente -->
+        <TabControl x:Name="documentos" Margin="6" Background="White" />
+    </DockPanel>
+</Window>

@@ -1,0 +1,45 @@
+<UserControl x:Class="ClienteWpf.Views.McpView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="CHATBOT" Style="{StaticResource TituloPantalla}" HorizontalAlignment="Center" />
+            <TextBlock Text="Pregunta en lenguaje natural sobre el catálogo. Ejemplo: ¿Cuántas películas hay de 2020?"
+                       Style="{StaticResource Etiqueta}" HorizontalAlignment="Center" Margin="0,0,0,10" />
+        </StackPanel>
+
+        <!-- Conversación: el usuario a la izquierda y el chatbot a la derecha, como en la maqueta -->
+        <Border Grid.Row="1" BorderBrush="{StaticResource ColorBorde}" BorderThickness="1"
+                CornerRadius="10" Background="#F9FAFB">
+            <ScrollViewer x:Name="scrollChat" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="panelChat" Margin="12" />
+            </ScrollViewer>
+        </Border>
+
+        <!-- Caja del prompt -->
+        <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="txtPrompt" Grid.Column="0" Margin="0,4,8,4" KeyDown="TxtPrompt_KeyDown" />
+            <Button x:Name="btnEnviar" Grid.Column="1" Content="Enviar"
+                    Style="{StaticResource BotonPrimario}" Click="BtnEnviar_Click" />
+        </Grid>
+
+        <DockPanel Grid.Row="3">
+            <CheckBox x:Name="chkVoz" Content="Leer la respuesta en voz alta (Groq TTS)"
+                      VerticalAlignment="Center" />
+            <ProgressBar x:Name="barraCarga" IsIndeterminate="True" Width="120" Height="4"
+                         HorizontalAlignment="Right" Visibility="Collapsed" />
+        </DockPanel>
+    </Grid>
+</UserControl>

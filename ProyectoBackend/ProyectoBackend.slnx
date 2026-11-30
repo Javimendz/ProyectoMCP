@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ProyectoBackend.csproj" />
+  <Project Path="ProyectoBackend.Domain/ProyectoBackend.Domain.csproj" />
+  <Project Path="ProyectoBackend.McpClient/ProyectoBackend.McpClient.csproj" />
+  <Project Path="ProyectoBackend.McpServer/ProyectoBackend.McpServer.csproj" />
+  <Project Path="ProyectoBackend.Repositories/ProyectoBackend.Repositories.csproj" />
+</Solution>
