@@ -25,6 +25,9 @@ public class PantallaMcp
         string? groqApiKey = !string.IsNullOrWhiteSpace(_config.GroqApiKey)
             ? _config.GroqApiKey
             : Environment.GetEnvironmentVariable("GROQ_API_KEY");
+        string? piperVoice = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PIPER_VOICE"))
+            ? Environment.GetEnvironmentVariable("PIPER_VOICE")
+            : _config.PiperVoice;
 
         while (true)
         {
@@ -39,7 +42,7 @@ public class PantallaMcp
             switch (opcion)
             {
                 case "1":
-                    await ConsultarBucleAsync(groqApiKey);
+                    await ConsultarBucleAsync(groqApiKey, piperVoice);
                     break;
                 case "2":
                     Console.WriteLine("1. Reglas");
@@ -67,7 +70,7 @@ public class PantallaMcp
         }
     }
 
-    private async Task ConsultarBucleAsync(string? groqApiKey)
+    private async Task ConsultarBucleAsync(string? groqApiKey, string? piperVoice)
     {
         Console.WriteLine("Escribe tu pregunta en lenguaje natural (vacío o 'q' para volver).");
         Console.WriteLine("Ejemplo: ¿Cuántas películas hay de 2020?");
@@ -83,19 +86,20 @@ public class PantallaMcp
             string respuesta = await _mcp.ConsultarAsync(consulta);
             ImprimirRespuesta(respuesta);
 
-            if (string.IsNullOrWhiteSpace(groqApiKey))
+            bool tienePiper = McpService.ResolverModeloPiper(piperVoice) is not null;
+            if (!tienePiper && string.IsNullOrWhiteSpace(groqApiKey))
             {
-                Console.WriteLine("[TTS Groq] No se encontró GROQ_API_KEY (ni en appsettings.json ni en .env).");
+                Console.WriteLine("[TTS] No se encontró PiperVoice/PIPER_VOICE válido ni GROQ_API_KEY (en appsettings.json o .env).");
             }
             else if (!string.IsNullOrWhiteSpace(respuesta))
             {
                 try
                 {
-                    await _mcp.HablarConGroqAsync(respuesta, groqApiKey);
+                    await _mcp.HablarAsync(respuesta, groqApiKey, piperVoice);
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"[TTS Groq] No se pudo reproducir el audio: {ex.Message}");
+                    Console.WriteLine($"[TTS] No se pudo reproducir el audio: {ex.Message}");
                 }
             }
         }

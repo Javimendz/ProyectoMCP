@@ -1,10 +1,12 @@
 using ClienteConsola.Config;
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.IO;
 using System.Media;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -46,16 +48,49 @@ public class McpService
         return await resp.Content.ReadAsStringAsync();
     }
 
-    public async Task HablarConGroqAsync(string texto, string groqApiKey)
+    // Lee la respuesta en voz alta: usa Piper (español local) si hay modelo válido configurado,
+    // y si no, usa el TTS de Groq (inglés) como alternativa.
+    public async Task HablarAsync(string texto, string? groqApiKey, string? piperVoice = null)
     {
-        // Groq solo tiene voces en inglés: si el .env define PIPER_VOICE, se lee en español con Piper (local)
-        string? piperVoz = Environment.GetEnvironmentVariable("PIPER_VOICE");
-        if (!string.IsNullOrWhiteSpace(piperVoz) && !OperatingSystem.IsWindows())
+        string? modeloResuelto = ResolverModeloPiper(piperVoice);
+        if (modeloResuelto is not null)
         {
-            await HablarConPiperAsync(texto, piperVoz);
+            await HablarConPiperAsync(texto, modeloResuelto);
             return;
         }
 
+        if (!string.IsNullOrWhiteSpace(groqApiKey))
+        {
+            await HablarConGroqAsync(texto, groqApiKey);
+            return;
+        }
+
+        throw new InvalidOperationException("Configura PiperVoice (PIPER_VOICE) o GroqApiKey (GROQ_API_KEY).");
+    }
+
+    public static string? ResolverModeloPiper(string? ruta)
+    {
+        if (string.IsNullOrWhiteSpace(ruta)) return null;
+        string normalizada = ruta.Replace('/', Path.DirectorySeparatorChar);
+        if (Path.IsPathRooted(normalizada))
+            return File.Exists(normalizada) ? normalizada : null;
+
+        foreach (string inicio in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            DirectoryInfo? dir = new DirectoryInfo(inicio);
+            while (dir is not null)
+            {
+                string candidato = Path.Combine(dir.FullName, normalizada);
+                if (File.Exists(candidato))
+                    return candidato;
+                dir = dir.Parent;
+            }
+        }
+        return null;
+    }
+
+    public async Task HablarConGroqAsync(string texto, string groqApiKey)
+    {
         using var http = new HttpClient();
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", groqApiKey);
         var body = new
@@ -82,46 +117,103 @@ public class McpService
             return;
         }
 
-        // Linux/macOS: SoundPlayer no existe, se guarda el WAV y se reproduce con el reproductor del sistema
-        string ruta = Path.Combine(Path.GetTempPath(), "respuesta_mcp.wav");
-        await File.WriteAllBytesAsync(ruta, audioBytes);
-        string reproductor = OperatingSystem.IsMacOS() ? "afplay"
-            : File.Exists("/usr/bin/pw-play") ? "pw-play"
-            : File.Exists("/usr/bin/paplay") ? "paplay"
-            : "aplay";
-        using var proceso = System.Diagnostics.Process.Start(reproductor, ruta);
-        await proceso.WaitForExitAsync();
+        string ruta = Path.Combine(Path.GetTempPath(), $"groq_{Guid.NewGuid():N}.wav");
+        try
+        {
+            await File.WriteAllBytesAsync(ruta, audioBytes);
+            await ReproducirArchivoWavAsync(ruta);
+        }
+        finally
+        {
+            if (File.Exists(ruta))
+                try { File.Delete(ruta); } catch { }
+        }
     }
 
     private static async Task HablarConPiperAsync(string texto, string voz)
     {
-        string piper = Environment.GetEnvironmentVariable("PIPER_BIN") ?? "piper";
-        string ruta = Path.Combine(Path.GetTempPath(), "respuesta_mcp.wav");
-
-        var inicio = new System.Diagnostics.ProcessStartInfo(piper)
+        string piper = ResolverEjecutablePiper();
+        string ruta = Path.Combine(Path.GetTempPath(), $"piper_{Guid.NewGuid():N}.wav");
+        try
         {
-            RedirectStandardInput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false
-        };
-        inicio.ArgumentList.Add("-m");
-        inicio.ArgumentList.Add(voz);
-        inicio.ArgumentList.Add("-f");
-        inicio.ArgumentList.Add(ruta);
+            string? dirPiper = Path.GetDirectoryName(piper);
+            var inicio = new ProcessStartInfo(piper)
+            {
+                WorkingDirectory = string.IsNullOrEmpty(dirPiper) ? "" : dirPiper,
+                RedirectStandardInput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                StandardInputEncoding = Encoding.UTF8
+            };
+            inicio.ArgumentList.Add("--model");
+            inicio.ArgumentList.Add(voz);
+            inicio.ArgumentList.Add("--output_file");
+            inicio.ArgumentList.Add(ruta);
 
-        using (var proceso = System.Diagnostics.Process.Start(inicio)!)
-        {
+            using Process? proceso = Process.Start(inicio);
+            if (proceso is null)
+                throw new InvalidOperationException("No se pudo iniciar el proceso 'piper'.");
+
             await proceso.StandardInput.WriteAsync(texto);
             proceso.StandardInput.Close();
-            await proceso.StandardError.ReadToEndAsync();
+
+            string stderr = await proceso.StandardError.ReadToEndAsync();
             await proceso.WaitForExitAsync();
+
+            if (proceso.ExitCode != 0 || !File.Exists(ruta))
+                throw new InvalidOperationException($"Piper falló (código {proceso.ExitCode}): {stderr.Trim()}");
+
+            await ReproducirArchivoWavAsync(ruta);
+        }
+        finally
+        {
+            if (File.Exists(ruta))
+                try { File.Delete(ruta); } catch { }
+        }
+    }
+
+    private static string ResolverEjecutablePiper()
+    {
+        string? envBin = Environment.GetEnvironmentVariable("PIPER_BIN");
+        if (!string.IsNullOrWhiteSpace(envBin))
+            return envBin;
+
+        if (OperatingSystem.IsWindows())
+        {
+            string? localProyecto = ResolverModeloPiper(Path.Combine("piper", "piper", "piper.exe"));
+            if (localProyecto is not null)
+                return localProyecto;
+
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string candidato = Path.Combine(localAppData, "piper", "piper", "piper.exe");
+            if (File.Exists(candidato))
+                return candidato;
         }
 
-        string reproductor = File.Exists("/usr/bin/pw-play") ? "pw-play"
+        return "piper";
+    }
+
+    private static async Task ReproducirArchivoWavAsync(string ruta)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            await Task.Run(() =>
+            {
+                if (!OperatingSystem.IsWindows()) return;
+                using var player = new SoundPlayer(ruta);
+                player.PlaySync();
+            });
+            return;
+        }
+
+        string reproductor = OperatingSystem.IsMacOS() ? "afplay"
+            : File.Exists("/usr/bin/pw-play") ? "pw-play"
             : File.Exists("/usr/bin/paplay") ? "paplay"
             : "aplay";
-        using var player = System.Diagnostics.Process.Start(reproductor, ruta);
-        await player.WaitForExitAsync();
+        using var player = Process.Start(reproductor, ruta);
+        if (player is not null)
+            await player.WaitForExitAsync();
     }
 
     // Groq genera el WAV en streaming con tamaño 0xFFFFFFFF en RIFF y data; SoundPlayer exige tamaños reales.

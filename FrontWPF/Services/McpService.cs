@@ -45,9 +45,10 @@ public class McpService
     // y si no, usa el TTS de Groq (inglés) como alternativa.
     public async Task HablarAsync(string texto, string groqApiKey, string piperVoice = "")
     {
-        if (!string.IsNullOrWhiteSpace(piperVoice))
+        string? modeloResuelto = ResolverRutaEnProyecto(piperVoice);
+        if (!string.IsNullOrWhiteSpace(modeloResuelto))
         {
-            await HablarConPiperAsync(texto, piperVoice);
+            await HablarConPiperAsync(texto, modeloResuelto);
             return;
         }
 
@@ -106,9 +107,34 @@ public class McpService
 
     private static string ResolverEjecutablePiper()
     {
+        string? local = ResolverRutaEnProyecto(Path.Combine("piper", "piper", "piper.exe"));
+        if (local is not null)
+            return local;
+
         string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         string candidato = Path.Combine(localAppData, "piper", "piper", "piper.exe");
         return File.Exists(candidato) ? candidato : "piper";
+    }
+
+    private static string? ResolverRutaEnProyecto(string? ruta)
+    {
+        if (string.IsNullOrWhiteSpace(ruta)) return null;
+        string normalizada = ruta.Replace('/', Path.DirectorySeparatorChar);
+        if (Path.IsPathRooted(normalizada))
+            return File.Exists(normalizada) ? normalizada : null;
+
+        foreach (string inicio in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            DirectoryInfo? dir = new DirectoryInfo(inicio);
+            while (dir is not null)
+            {
+                string candidato = Path.Combine(dir.FullName, normalizada);
+                if (File.Exists(candidato))
+                    return candidato;
+                dir = dir.Parent;
+            }
+        }
+        return null;
     }
 
     private static async Task HablarConGroqAsync(string texto, string groqApiKey)
