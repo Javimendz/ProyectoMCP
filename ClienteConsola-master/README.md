@@ -10,11 +10,12 @@ Cliente de consola en **.NET 10** para interactuar con la API de `ProyectoBacken
 
 ## Configuración
 
-1. **URL de la API** en `appsettings.json`:
+1. **URL de la API y voz** en `appsettings.json`:
    ```json
    {
      "ApiUrl": "http://localhost:5000",
-     "GroqApiKey": ""
+     "GroqApiKey": "",
+     "PiperVoice": "piper/voices/es_ES-davefx-medium.onnx"
    }
    ```
 
@@ -30,6 +31,8 @@ Cliente de consola en **.NET 10** para interactuar con la API de `ProyectoBacken
 dotnet run
 ```
 
+Usuario de prueba del backend: `admin` / `123456`.
+
 ## Funcionalidades
 
 - **Autenticación**: inicio de sesión con JWT.
@@ -39,4 +42,4 @@ dotnet run
 - **MCP (Lenguaje natural)**:
   - Consultas en lenguaje natural (`POST api/mcp/consultar`) con formato de tabla para listas JSON.
   - Cambio de modo del enrutador entre `Reglas` y `Llm` (`POST api/mcp/modo-enrutador`).
-  - Lectura en voz alta de las respuestas mediante Groq TTS (`canopylabs/orpheus-v1-english`).
+  - Lectura en voz alta de las respuestas mediante **Piper TTS** en español (`piper/voices/es_ES-davefx-medium.onnx`) o Groq TTS (`canopylabs/orpheus-v1-english`).
